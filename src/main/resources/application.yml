@@ -1,0 +1,102 @@
+spring:
+  application:
+    name: orderflow
+  main:
+    banner-mode: off
+  output:
+    ansi:
+      enabled: always
+  devtools:
+    restart:
+      enabled: true
+      poll-interval: 1s
+      quiet-period: 400ms
+      log-condition-evaluation-delta: false
+    livereload:
+      enabled: false
+  datasource:
+    url: ${DB_URL:jdbc:sqlserver://localhost:1433;databaseName=OrderFlowDB;encrypt=true;trustServerCertificate=true;}
+    username: ${DB_USERNAME:orderflow_user}
+    password: ${DB_PASSWORD:password123}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 1s
+      connect-timeout: 1s
+  cache:
+    type: ${CACHE_TYPE:redis}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,caches
+  endpoint:
+    health:
+      show-details: always
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: OrderFlow
+    description: Inventory & Order Management REST API
+    version: 1.0.0
+
+orderflow:
+  cache:
+    categories-ttl: 10m
+    products-ttl: 5m
+    customers-ttl: 5m
+    orders-ttl: 2m
+    failure-cooldown: 30s
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:true}
+    storage: ${RATE_LIMIT_STORAGE:redis}
+    trust-proxy-headers: false
+    read-requests-per-minute: 100
+    write-requests-per-minute: 30
+    order-create-requests-per-minute: 15
+    redis-failure-cooldown: 30s
+    excluded-paths:
+      - /swagger-ui
+      - /v3/api-docs
+      - /actuator
+      - /error
+
+debug: false
+
+logging:
+  pattern:
+    console: "%clr(%d{HH:mm:ss}){faint} %clr(%-5level) %clr(%-22.22logger{0}){cyan} %clr(:){faint} %msg%n%wEx"
+  level:
+    root: warn
+    com.orderflow: info
+    web: warn
+    sql: warn
+    org.springframework.boot: warn
+    org.springframework.boot.tomcat.TomcatWebServer: info
+    org.flywaydb.core.internal.command.DbMigrate: info
+    org.springdoc: error
+    com.zaxxer.hikari: error
+    io.lettuce.core: error
+    org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver: error
+    # Uncomment below whenever you want to see formatted SQL queries:
+    # org.hibernate.SQL: debug
